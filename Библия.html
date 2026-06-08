@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Новый Завет — Синодальный перевод</title>
+    <style>
+        :root {
+            --bg: #f5f0e8;
+            --text: #3b2f1e;
+            --card: #fff9f0;
+            --border: #c4a67a;
+            --accent: #6b4226;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background: linear-gradient(160deg, #efe4d1 0%, #e8d8be 40%, #f5ede0 100%);
+            color: var(--text);
+            font-family: 'Georgia', 'Times New Roman', serif;
+            line-height: 1.8;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card);
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 4px 20px rgba(107, 66, 38, 0.15);
+            border: 1px solid rgba(196, 166, 122, 0.4);
+        }
+
+        h1 {
+            text-align: center;
+            color: #4a3020;
+            margin-bottom: 10px;
+            font-weight: normal;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #7a5c42;
+            font-style: italic;
+            margin-bottom: 25px;
+        }
+
+        .book-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 20px 0;
+            justify-content: center;
+        }
+
+        .book-btn {
+            padding: 8px 16px;
+            border: 2px solid var(--border);
+            background: #fff9f0;
+            color: var(--accent);
+            border-radius: 30px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        .book-btn:hover {
+            background: #f0e2d0;
+            border-color: var(--accent);
+        }
+
+        .book-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+            font-weight: bold;
+        }
+
+        .chapter-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 15px 0;
+            justify-content: center;
+            padding: 10px;
+            background: rgba(196, 166, 122, 0.1);
+            border-radius: 10px;
+        }
+
+        .chapter-btn {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            background: white;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.85rem;
+            color: var(--accent);
+            transition: all 0.2s;
+        }
+
+        .chapter-btn:hover { background: #ede0ce; }
+
+        .chapter-btn.active {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+            font-weight: bold;
+        }
+
+        .bible-text { margin-top: 20px; }
+
+        .bible-text h2 {
+            text-align: center;
+            color: var(--accent);
+            font-weight: normal;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px dotted var(--border);
+        }
+
+        .verse {
+            margin: 5px 0;
+            padding: 4px 10px;
+            border-left: 2px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .verse:hover {
+            background: rgba(196, 166, 122, 0.08);
+            border-left-color: var(--accent);
+        }
+
+        .verse-num {
+            color: var(--accent);
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin-right: 5px;
+            vertical-align: super;
+        }
+
+        .search-box { margin: 20px 0; }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-family: inherit;
+            border: 2px solid var(--border);
+            border-radius: 50px;
+            background: white;
+            color: var(--text);
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .search-box input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(107, 66, 38, 0.1);
+        }
+
+        .search-box input::placeholder {
+            color: #b8a080;
+            font-style: italic;
+        }
+
+        .debug-box {
+            background: #f0f0f0;
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .error {
+            color: #b0483a;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #9b8570;
+            font-style: italic;
+        }
+
+        mark { background: #ffe3a3; padding: 0 2px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📖 Новый Завет</h1>
+        <p class="subtitle">Синодальный перевод</p>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="🔍 Поиск...">
+        </div>
+
+        <div class="book-list" id="bookList">
+            <div class="loading">Загрузка...</div>
+        </div>
+
+        <div class="chapter-nav" id="chapterNav" style="display:none;"></div>
+
+        <div class="bible-text" id="bibleText">
+            <div class="loading">⏳ Загрузка Библии...</div>
+        </div>
+
+        <div id="debugBox" class="debug-box" style="margin-top:20px;">
+            <strong>Отладка:</strong> загрузка...
+        </div>
+    </div>
+
+    <script>
+        const debugBox = document.getElementById('debugBox');
+        
+        function debug(msg) {
+            console.log(msg);
+            debugBox.textContent += '\n' + msg;
+        }
+
+        // Функция для поиска книг Нового Завета в любой структуре JSON
+        function findNTBooks(data) {
+            debug('Тип данных: ' + (Array.isArray(data) ? 'массив' : typeof data));
+            debug('Количество элементов: ' + (Array.isArray(data) ? data.length : Object.keys(data).length));
+            
+            // Если это массив
+            if (Array.isArray(data)) {
+                // Покажем структуру первого элемента
+                if (data.length > 0) {
+                    const firstItem = data[0];
+                    debug('Структура первого элемента: ' + JSON.stringify(Object.keys(firstItem)));
+                    debug('Пример первого элемента: ' + JSON.stringify(firstItem).substring(0, 200));
+                }
+                
+                // Ищем книги Нового Завета разными способами
+                
+                // Способ 1: По полю abbrev
+                const ntAbbrevs = ['Мф', 'Мк', 'Лк', 'Ин', 'Деян', 'Иак', '1Пет', '2Пет', '1Ин', '2Ин', '3Ин', 'Иуд', 'Рим', '1Кор', '2Кор', 'Гал', 'Еф', 'Флп', 'Кол', '1Фес', '2Фес', '1Тим', '2Тим', 'Тит', 'Флм', 'Евр', 'Откр'];
+                
+                const byAbbrev = data.filter(item => item.abbrev && ntAbbrevs.includes(item.abbrev));
+                debug('Найдено по abbrev: ' + byAbbrev.length);
+                
+                if (byAbbrev.length > 0) {
+                    debug('Книги: ' + byAbbrev.map(b => b.abbrev).join(', '));
+                    return byAbbrev;
+                }
+                
+                // Способ 2: По полю book или name
+                const ntNames = ['Матф', 'Марк', 'Лук', 'Иоан', 'Деян', 'Иаков', 'Петр', 'Римл', 'Коринф', 'Галат', 'Ефес', 'Филип', 'Колос', 'Фессал', 'Тимоф', 'Тит', 'Филим', 'Евре', 'Откр'];
+                
+                const byName = data.filter(item => {
+                    const name = (item.name || item.book || '').toLowerCase();
+                    return ntNames.some(nt => name.includes(nt.toLowerCase()));
+                });
+                
+                debug('Найдено по имени: ' + byName.length);
+                if (byName.length > 0) {
+                    debug('Книги: ' + byName.map(b => b.name || b.book).join(', '));
+                    return byName;
+                }
+                
+                // Способ 3: Возвращаем все книги (может там только НЗ)
+                debug('Возвращаем все книги: ' + data.length);
+                return data;
+            }
+            
+            // Если это объект
+            if (typeof data === 'object' && data !== null) {
+                debug('Объект с ключами: ' + Object.keys(data).join(', '));
+                
+                // Может быть структура { books: [...] } или { testament: { books: [...] } }
+                if (data.books) return findNTBooks(data.books);
+                if (data.new_testament) return findNTBooks(data.new_testament);
+                if (data.nt) return findNTBooks(data.nt);
+                
+                // Ищем любой массив в объекте
+                for (const key of Object.keys(data)) {
+                    if (Array.isArray(data[key])) {
+                        debug('Найден массив в ключе: ' + key);
+                        return findNTBooks(data[key]);
+                    }
+                }
+            }
+            
+            return [];
+        }
+
+        // Функция для получения глав книги (универсальная)
+        function getChapters(book) {
+            if (book.chapters && Array.isArray(book.chapters)) {
+                return book.chapters;
+            }
+            if (book.verses && Array.isArray(book.verses)) {
+                return [book.verses]; // Одна глава
+            }
+            if (book.text && Array.isArray(book.text)) {
+                return book.text;
+            }
+            // Ищем любой массив
+            for (const key of Object.keys(book)) {
+                if (Array.isArray(book[key]) && key !== 'abbrev' && key !== 'name') {
+                    debug('Главы найдены в ключе: ' + key);
+                    return book[key];
+                }
+            }
+            return [];
+        }
+
+        // Функция для получения имени книги
+        function getBookName(book) {
+            return book.name || book.book || book.title || book.abbrev || 'Неизвестная книга';
+        }
+
+        // Функция для получения сокращения
+        function getBookAbbrev(book) {
+            return book.abbrev || book.abbr || book.short_name || getBookName(book).substring(0, 3);
+        }
+
+        // Функция для получения текста стиха
+        function getVerseText(verse) {
+            if (typeof verse === 'string') return verse;
+            if (verse.text) return verse.text;
+            if (verse.content) return verse.content;
+            if (verse.v) return verse.v;
+            return String(verse);
+        }
+
+        // Функция для получения номера стиха
+        function getVerseNumber(verse, index) {
+            if (typeof verse === 'string') return index + 1;
+            if (verse.verse) return verse.verse;
+            if (verse.number) return verse.number;
+            if (verse.vnum) return verse.vnum;
+            return index + 1;
+        }
+
+        let ntBooks = [];
+        let currentBookIndex = 0;
+        let currentChapter = 0;
+
+        // Загружаем JSON
+        async function loadBible() {
+            try {
+                // Пробуем загрузить с GitHub
+                const url = 'https://raw.githubusercontent.com/thiagobodruk/bible/refs/heads/master/json/ru_synodal.json';
+                debug('Загрузка JSON с: ' + url);
+                
+                const response = await fetch(url);
+                if (!response.ok) throw new Error('HTTP ' + response.status);
+                
+                const data = await response.json();
+                debug('✅ JSON загружен успешно!');
+                
+                // Ищем книги Нового Завета
+                ntBooks = findNTBooks(data);
+                
+                if (ntBooks.length === 0) {
+                    throw new Error('Не удалось найти книги в JSON');
+                }
+                
+                debug('✅ Найдено книг для отображения: ' + ntBooks.length);
+                
+                // Отображаем книги
+                renderBookButtons();
+                
+                // Выбираем первую книгу
+                selectBook(0);
+                
+            } catch (error) {
+                debug('❌ Ошибка: ' + error.message);
+                document.getElementById('bibleText').innerHTML = `
+                    <div class="error">
+                        <h3>Ошибка загрузки</h3>
+                        <p>${error.message}</p>
+                        <p style="font-size:0.9em; margin-top:10px;">
+                            Проверьте подключение к интернету и откройте консоль (F12)
+                        </p>
+                    </div>
+                `;
+            }
+        }
+
+        function renderBookButtons() {
+            const bookList = document.getElementById('bookList');
+            bookList.innerHTML = '';
+            
+            ntBooks.forEach((book, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'book-btn';
+                btn.textContent = getBookAbbrev(book);
+                btn.title = getBookName(book);
+                btn.onclick = () => selectBook(index);
+                bookList.appendChild(btn);
+            });
+        }
+
+        function selectBook(index) {
+            currentBookIndex = index;
+            currentChapter = 0;
+            
+            document.querySelectorAll('.book-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', i === index);
+            });
+            
+            renderChapterButtons();
+            
+            const chapters = getChapters(ntBooks[index]);
+            if (chapters.length > 0) {
+                selectChapter(0);
+            } else {
+                document.getElementById('bibleText').innerHTML = 
+                    '<div class="error">В книге не найдено глав</div>';
+            }
+        }
+
+        function renderChapterButtons() {
+            const chapterNav = document.getElementById('chapterNav');
+            const chapters = getChapters(ntBooks[currentBookIndex]);
+            
+            chapterNav.style.display = 'flex';
+            chapterNav.innerHTML = '';
+            
+            for (let i = 0; i < chapters.length; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'chapter-btn';
+                btn.textContent = i + 1;
+                btn.onclick = () => selectChapter(i);
+                chapterNav.appendChild(btn);
+            }
+        }
+
+        function selectChapter(index) {
+            currentChapter = index;
+            
+            document.querySelectorAll('.chapter-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', i === index);
+            });
+            
+            renderVerses();
+        }
+
+        function renderVerses() {
+            const bibleText = document.getElementById('bibleText');
+            const book = ntBooks[currentBookIndex];
+            const chapters = getChapters(book);
+            const chapter = chapters[currentChapter];
+            
+            if (!chapter || !Array.isArray(chapter) || chapter.length === 0) {
+                bibleText.innerHTML = '<div class="error">Глава пуста или не найдена</div>';
+                debug('Проблема с главой: ' + JSON.stringify(chapter).substring(0, 200));
+                return;
+            }
+            
+            let html = `<h2>${getBookName(book)} — Глава ${currentChapter + 1}</h2>`;
+            
+            chapter.forEach((verse, verseIndex) => {
+                const verseNum = getVerseNumber(verse, verseIndex);
+                const verseText = getVerseText(verse);
+                html += `
+                    <div class="verse">
+                        <span class="verse-num">${verseNum}</span>
+                        ${escapeHtml(verseText)}
+                    </div>
+                `;
+            });
+            
+            bibleText.innerHTML = html;
+        }
+
+        // Поиск
+        document.getElementById('searchInput').addEventListener('input', function() {
+            const query = this.value.trim().toLowerCase();
+            const bibleText = document.getElementById('bibleText');
+            
+            if (query === '') {
+                if (ntBooks.length > 0) renderVerses();
+                return;
+            }
+            
+            const results = [];
+            
+            ntBooks.forEach((book, bookIndex) => {
+                const chapters = getChapters(book);
+                chapters.forEach((chapter, chapterIndex) => {
+                    if (!Array.isArray(chapter)) return;
+                    chapter.forEach((verse, verseIndex) => {
+                        const text = getVerseText(verse).toLowerCase();
+                        if (text.includes(query)) {
+                            results.push({
+                                bookName: getBookName(book),
+                                bookAbbrev: getBookAbbrev(book),
+                                bookIndex: bookIndex,
+                                chapterIndex: chapterIndex,
+                                verse: verse,
+                                verseIndex: verseIndex
+                            });
+                        }
+                    });
+                });
+            });
+            
+            if (results.length === 0) {
+                bibleText.innerHTML = '<div class="loading">Ничего не найдено</div>';
+                return;
+            }
+            
+            let html = `<h2>🔍 Результаты поиска: "${escapeHtml(query)}" (${results.length})</h2>`;
+            
+            results.forEach(r => {
+                const verseNum = getVerseNumber(r.verse, r.verseIndex);
+                const verseText = getVerseText(r.verse);
+                html += `
+                    <div class="verse" style="cursor:pointer;" 
+                         onclick="selectBook(${r.bookIndex}); selectChapter(${r.chapterIndex});">
+                        <span class="verse-num">${r.bookAbbrev} ${r.chapterIndex + 1}:${verseNum}</span>
+                        ${highlightText(verseText, query)}
+                    </div>
+                `;
+            });
+            
+            bibleText.innerHTML = html;
+        });
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function highlightText(text, query) {
+            const escaped = escapeHtml(text);
+            const regex = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+            return escaped.replace(regex, '<mark>$1</mark>');
+        }
+
+        // Запуск
+        loadBible();
+    </script>
+</body>
+</html>
